@@ -1,0 +1,21 @@
+# Build output
+build/
+dist/
+*.addon
+*.dll
+*.exe
+*.bak
+*.log
+*.dat
+*.fat
+
+# SDK folders downloaded separately for building
+deps/
+
+# Editor / OS junk
+.vscode/
+.vs/
+Thumbs.db
+desktop.ini
+__pycache__/
+*.pyc

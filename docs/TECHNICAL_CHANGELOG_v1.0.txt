@@ -1,0 +1,997 @@
+================================================================================
+FAR CRY 3 - WEATHER MOD v1.0 (DX11 v1.06)
+COMPREHENSIVE TECHNICAL CHANGELOG & MODIFICATION MANIFEST
+================================================================================
+
+Document Purpose : Complete engineering changelog and binary/data reference of
+                   every change applied to Far Cry 3 by Weather Mod v1.0.
+Target Executable: Far Cry 3 (DirectX 11, v1.06 Steam/Ubisoft Connect, 32-bit x86)
+Target Module    : bin\FC3_d3d11.dll (Preferred ImageBase: 0x10000000)
+Release Root     : 1.0v\
+Language         : English (Technical Reference)
+
+--------------------------------------------------------------------------------
+TABLE OF CONTENTS
+--------------------------------------------------------------------------------
+1. Architecture & Release File Manifest
+2. Core Engine Binary Patch: bin\FC3_d3d11.dll (Shared by All Editions)
+3. Edition 1: 1 - Weather Mod Only (patch.fat/.dat)
+4. Edition 2: 2 - Weather Mod Vanilla Plus (QoL, Sights, LOD) (patch.fat/.dat)
+5. Edition 3: 3 - Weather Mod Overhaul (Rebalanced) (patch.fat/.dat)
+6. ReShade Runtime & Modular Add-ons (FC3_WM_1 through FC3_WM_7)
+7. Optional Utility: 4GB LAA Patcher & Auto-Backup Script
+8. Final Release Packaging Updates (2026-12-27)
+
+================================================================================
+1. ARCHITECTURE & RELEASE FILE MANIFEST
+================================================================================
+
+Weather Mod v1.0 is structured in two independent layers:
+
+  Layer A - Core Mod (1 - Weather Mod\):
+    - bin\FC3_d3d11.dll : Single patched engine DLL shared identically across
+                          all three editions (MD5 C5725BBF367A5753894A2CE44C2EB1D8).
+    - data_win32\patch.fat + patch.dat : Three cumulative Dunia 2 patch archives:
+        * Edition 1 (428 files) : Weather & Day/Night only (vanilla gameplay).
+        * Edition 2 (449 files) : Edition 1 + 21 QoL / LOD / Sights / UI files.
+        * Edition 3 (459 files) : Edition 2 + 10 added / 2 modified overhaul files.
+
+  Layer B - Optional ReShade & Modular Add-ons (2 - ReShade and Addons\):
+    - 1 - Reshade\ : Official ReShade 6.8.0 (32-bit dxgi.dll with full add-on
+                     support) + preconfigured ReShade.ini.
+    - 2 - Addons\  : 7 standalone 32-bit ReShade add-on DLLs (FC3_WM_1..7) plus
+                     default INI configs. Add-on 1 interfaces with the patched
+                     FC3_d3d11.dll (.wmod); Add-ons 2..7 operate directly on
+                     engine memory / D3D11 / XInput and are fully modular.
+
+Complete Release File Manifest (1.0v\):
+  Path                                                              | Size (B)    | MD5
+  ------------------------------------------------------------------+-------------+---------------------------------
+  README_v1.0.txt                                                   |      34,102 | A5A23E65163F2A15E61407B9E215A86D
+  1 - Weather Mod\1 - Weather Mod Only\
+    bin\FC3_d3d11.dll                                               |  40,868,864 | C5725BBF367A5753894A2CE44C2EB1D8
+    data_win32\patch.fat                                            |       8,592 | 546F68EB481722033D152AE06D90905E
+    data_win32\patch.dat                                            | 209,239,135 | C689D5A81F9B48D5850C7647E6B6FF00
+  1 - Weather Mod\2 - Weather Mod Vanilla Plus (QoL, Sights, LOD)\
+    bin\FC3_d3d11.dll                                               |  40,868,864 | C5725BBF367A5753894A2CE44C2EB1D8
+    data_win32\patch.fat                                            |       9,012 | FAAB16D63472B409C37EB8373C95E428
+    data_win32\patch.dat                                            | 220,310,927 | DF8539A2C665A03DD8C1A5A1CE96F11A
+  1 - Weather Mod\3 - Weather Mod Overhaul (Rebalanced)\
+    bin\FC3_d3d11.dll                                               |  40,868,864 | C5725BBF367A5753894A2CE44C2EB1D8
+    data_win32\patch.fat                                            |       9,212 | 5B2AA45D30F0832F8BE13A27E56FFCD6
+    data_win32\patch.dat                                            | 224,357,887 | 7F0297A77D80D0238E7CEB06AFF31B60
+  2 - ReShade and Addons\1 - Reshade\
+    bin\dxgi.dll                                                    |   4,398,080 | 21B6E2E1A68560CBE14D01EF931A96BD
+    bin\ReShade.ini                                                 |         374 | BB9453C19DD0E0852957F1937DF57DE2
+    README_RESHADE.txt                                              |       2,455 | AFAA6EBC70A45BC847FCC5493124341B
+  2 - ReShade and Addons\2 - Addons\0 - ALL IN ONE (All 7 Add-ons)\
+    bin\FC3_WM_1_Weather.addon .. FC3_WM_7_Trainer.addon (+ 6 INIs) |   2,093,500 | (identical copies of folders 1..7)
+    README_ALL_IN_ONE.txt                                           |       3,402 | 9D5118F483E0D9C55D1BF6037904738A
+  2 - ReShade and Addons\2 - Addons\1 - Weather & Time Control (ReShade Add-on)\
+    bin\FC3_WM_1_Weather.addon                                      |     198,656 | E9A0AFF17C7765484C80E53E231FBFC0
+    bin\WeatherMod.ini                                              |         667 | FDA174390AF888813FFE77558DAF1F39
+    README_WEATHER_ADDON.txt                                        |      10,797 | 7AF61BF989953FDFC7A9C87D68D4A17D
+  2 - ReShade and Addons\2 - Addons\2 - Graphics & Performance (ReShade Add-on)\
+    bin\FC3_WM_2_Graphics.addon                                     |     239,104 | BE29A7BCEA7A2FBE86932997FC44F6B3
+    bin\GraphicsMod.ini                                             |       1,370 | 9908D7B85B5642714655780C9930824F
+    README_GRAPHICS_ADDON.txt                                       |       9,617 | FBD409CB63E431C5A67B1FAA35A1A339
+  2 - ReShade and Addons\2 - Addons\3 - Weapon & Camera FOV Control (ReShade Add-on)\
+    bin\FC3_WM_3_FOV.addon                                          |     430,496 | 522CFBE214D06AA5836EC06276679AF3
+    bin\WeaponFovMod.ini                                            |         368 | 9B3D1DA62359615E5E0659806F8C1E1C
+    README_FOV_ADDON.txt                                            |       6,319 | C650A3AE3B0C2CFC0F10C614AD9FA5CB
+  2 - ReShade and Addons\2 - Addons\4 - Mouse Sensitivity & Raw Input (ReShade Add-on)\
+    bin\FC3_WM_4_Mouse.addon                                        |     402,766 | 74EF707463FEFABAA44E4C387A00D60B
+    bin\MouseMod.ini                                                |         317 | 35EF541CADC17DC0A6A7E90E64F6FEC2
+    README_MOUSE_ADDON.txt                                          |       6,609 | E67815F77070B1E4E16EB44F76338D83
+  2 - ReShade and Addons\2 - Addons\5 - Controller & Aim Assist Control (ReShade Add-on)\
+    bin\FC3_WM_5_Controller.addon                                   |     457,805 | D6F0490E3B5581F9CD5A656830E0C1E3
+    bin\ControllerMod.ini                                           |         969 | 0A3791445204A52F0BA9F93773D09C14
+    README_CONTROLLER_ADDON.txt                                     |       8,745 | 2ED9CFE66F0FC459F1A6C3B1D7AF99B6
+  2 - ReShade and Addons\2 - Addons\6 - HUD & Effects Control (ReShade Add-on)\
+    bin\FC3_WM_6_HUD.addon                                          |     207,360 | 6143FE85FA99BD5F612A33521B3E518C
+    bin\HudMod.ini                                                  |       1,046 | CCCB073D20436C1463C78E73084F15D5
+    README_HUD_ADDON.txt                                            |      12,275 | 63F2BFA1F447C87A18F38EF291570E0D
+  2 - ReShade and Addons\2 - Addons\7 - Debug Trainer & Testing Tools (ReShade Add-on)\
+    bin\FC3_WM_7_Trainer.addon                                      |     152,576 | 106D3FD0973C4CF03220A49EA0F59994
+    README_TRAINER_ADDON.txt                                        |       5,443 | A7975F636955983BE16FB6BA88ECE5A1
+  3 - 4GB LAA Patcher (Recommended)\
+    FC3_4GB_LAA_Patcher.bat                                         |      16,763 | 482E5AA70B6C24092F5D8D98166CE1D0
+    README_4GB_LAA.txt                                              |       3,864 | 5226CA0B2CDB8C5FF919952DB57BB291
+
+================================================================================
+2. CORE ENGINE BINARY PATCH: bin\FC3_d3d11.dll (SHARED BY ALL EDITIONS)
+================================================================================
+
+Built deterministically from vanilla Far Cry 3 DX11 v1.06 FC3_d3d11.dll using
+build_weather_dll.py. All injected x86 code is fully ASLR-safe (PC-relative
+delta addressing via call/pop ebp against WMOD_RVA).
+
+2.1 PE Header & Appended Section (.wmod)
+--------------------------------------------------------------------------------
+  - Appended 6th PE section: ".wmod"
+    * VirtualAddress (WMOD_RVA) : 0x02E18000
+    * PointerToRawData          : 0x026F7C00 (aligned 0x200 at end of .reloc)
+    * VirtualSize / RawSize     : 0x00002000 (8,192 B; active payload 4,006 B)
+    * Characteristics           : 0xE0000060 (CODE | EXECUTE | READ | WRITE)
+  - OptionalHeader.SizeOfImage updated to encompass .wmod.
+  - Authenticode Security DataDirectory zeroed (prevents stale signature mismatch).
+  - PE CheckSum recalculated: 0x027022A5.
+  - Final DLL size: 40,868,864 bytes.
+
+2.2 Direct .text Code Patches & Detours
+--------------------------------------------------------------------------------
+  1) CEnvironmentManager::UpdateWeather Hook
+     - Raw Offset : 0x013347F3 | RVA : 0x013353F3
+     - Original   : F3 0F 10 87 04 0A 00 00 (movss xmm0, [edi+0xA04])
+     - Patched    : JMP rel32 -> .wmod+0x000 (WMOD_UpdateHook) + NOPs
+     - Purpose    : Main weather state machine, INI hot-reload, world-active
+                    guard, startup rain roll, varied storm intensity, weather
+                    persistence, instant debug commands, and live telemetry export.
+
+  2) Weather Reset Hook (Death / Reload / World Reset)
+     - Raw Offset : 0x01336058 | RVA : 0x01336C58
+     - Original   : F3 0F 11 BB 04 0A 00 00 (movss [ebx+0xA04], xmm7)
+     - Patched    : JMP rel32 -> .wmod+0xDB8 (WMOD_ResetHook) + NOPs
+     - Purpose    : Intercepts vanilla clear-sky timer reset on death/reload so
+                    persistent weather countdown survives checkpoints when enabled.
+
+  3) CEnvironmentManager Constructor Hook
+     - Raw Offset : 0x0133A8F1 | RVA : 0x0133B4F1
+     - Original   : F3 0F 11 93 0C 0A 00 00 (movss [ebx+0xA0C], xmm2)
+     - Patched    : JMP rel32 -> .wmod+0xDC5 (WMOD_CtorHook) + NOPs
+     - Purpose    : Initializes per-world weather/time persistence tracking and
+                    arms StartupRoll for fresh save/world loads.
+
+  4) Day/Night Time Scale Hook
+     - Raw Offset : 0x0133C701 | RVA : 0x0133D301
+     - Original   : F3 0F 10 AB 58 07 00 00 (movss xmm5, [ebx+0x758])
+     - Patched    : JMP rel32 -> .wmod+0xE5B (WMOD_TimeScaleHook) + NOPs
+     - Purpose    : Overrides time-of-day progression speed (separate daytime
+                    and nighttime durations), bypasses vanilla idle-clock freeze
+                    ([ebx+0x89C] vs [ebx+0x8A0]), persists time-of-day across
+                    deaths/checkpoint reloads ([ebx+0x758]), supports FreezeTime,
+                    real-world PC Clock Sync, and instant target-time jumps.
+
+  5) High-FPS (>30 FPS) Broken RNG Fix
+     - Raw Offset : 0x01334830 | RVA : 0x01335430
+     - Original   : E8 EB B3 45 00 (call 15-bit rand())
+     - Patched    : CALL rel32 -> RVA 0x01BE01D0 (engine 30-bit RNG)
+     - Purpose    : Fixes vanilla bug where small frame delta times at >30 FPS
+                    truncated 15-bit RNG comparisons in weather/lightning rolls,
+                    causing storms to stall or trigger erratically on modern PCs.
+
+  6) Vehicle Car Radio Rain / Ambient Sound Eviction Fix
+     - Raw Offsets: 0x0135C99E (RVA 0x0135D59E) in CVehicleSoundComponent::StartRadioMusic
+                    0x0135CA1E (RVA 0x0135D61E) in CVehicleSoundComponent::StopRadioMusic
+     - Original   : 74 14 (jz +0x14) at both sites
+     - Patched    : EB 14 (jmp +0x14) at both sites
+     - Root Cause : Vanilla StartRadioMusic set g_SoundRegionsManager
+                    ([base+0x028294F0]) m_MaxActiveRegions (+0x1BA0) to 0 and
+                    called EvictExcessRegions (RVA 0x0174C520) -> StopRegionSounds
+                    (RVA 0x01749220), stopping sndMultitrackSound, sndWindSound,
+                    and sndRainSound whenever the car radio started; StopRadioMusic
+                    restored the limit to 3.
+     - Effect     : Rain, wind, and biome ambient audio remain active while
+                    driving with the vehicle radio on.
+
+2.3 Runtime Behavior & Default Values Inside .wmod
+--------------------------------------------------------------------------------
+  - Main Menu / Unloaded World Guard:
+    * Reads RVA_SERVICE_ROOT (0x02829BC4) via ASLR-safe EBP displacement and
+      checks *(uint8_t*)(root + 0x6C) <> 0 (m_bWorldActive).
+    * Also checks CEnvironmentManager overrideBlend ([edi+0x660] == 0.0f) so
+      scripted cutscenes, dream sequences, and Main Menu ticks never run
+      StartupRoll, weather persistence saves, or WeatherLive.dat updates.
+  - Startup Rain Roll:
+    * On entering an active world with StartupRoll=1, rolls 0..99 against
+      StartupRainChance (default 10%).
+    * When active rain is rolled on load, initializes lightningTimer to 1.0f
+      (exp(-12) approx 6e-6 prevents silent startup flash while guaranteeing at
+      least 3 seconds of active gameplay before any thunder strike).
+  - Varied Weather Engine (VariedWeather=1):
+    * Replaces vanilla's binary 0% / 100% thunderstorm-only cycle with weighted
+      storm intensity tiers:
+        - 50% probability: Normal Rain   (80% storm intensity)
+        - 30% probability: Heavy Rain    (90% storm intensity)
+        - 20% probability: Tropical Storm (100% storm intensity + lightning/thunder)
+  - Hardcoded Fallback Defaults (used when bin\WeatherMod.ini is absent):
+    * Enabled           = 1
+    * ClearMin          = 60 s    (1 min)
+    * ClearMax          = 17220 s (287 min; average 144 min = 2 in-game days)
+    * StormMin          = 120 s   (2 min)
+    * StormMax          = 600 s   (10 min)
+    * Transition        = 300 s   (5 min)
+    * Persistent        = 1       (storm countdown survives death/reload)
+    * VariedWeather     = 1
+    * StartupRoll       = 1
+    * StartupRainChance = 10      (10%)
+    * DayCycleEnabled   = 1
+    * DayDuration       = 36 min  (vanilla: 24 min)
+    * NightDuration     = 36 min  (vanilla: 6 min; total day = 72 min vs 30 min)
+    * AllowIdleTime     = 1       (clock advances even when player stands still)
+    * PersistentTime    = 1       (time of day preserved on death/reload)
+    * SyncPcClock       = 0
+    * FreezeTime        = 0
+
+2.4 Runtime IPC (bin\WeatherMod.ini & bin\WeatherLive.dat)
+--------------------------------------------------------------------------------
+  - Config polling: Calls GetPrivateProfileIntA on bin\WeatherMod.ini every
+    250 ms; changes apply immediately in-game without ReShade or restart.
+  - Telemetry export: Writes 72-byte binary snapshot to bin\WeatherLive.dat
+    every 250 ms while in an active world:
+      +0x00 uint32 magic ("FC3L")       +0x24 float tplClearMin
+      +0x04 uint32 version              +0x28 float tplClearMax
+      +0x08 float  timerSec             +0x2C float tplStormMin
+      +0x0C float  stormFactor          +0x30 float tplStormMax
+      +0x10 float  interpFrom           +0x34 float tplTransition
+      +0x14 float  interpTo             +0x38 float currentStorm
+      +0x18 float  interpDuration       +0x3C uint32 flags/state
+      +0x1C float  interpElapsed        +0x40 float timeOfDaySec (0..86400)
+      +0x20 float  overrideBlend        +0x44 uint32 reserved/flags
+
+================================================================================
+3. EDITION 1: 1 - Weather Mod Only (patch.fat/.dat)
+================================================================================
+
+Archive Stats: 428 total files in patch.fat (vanilla v1.06 patch.fat base with
+only 1 modified file; all weapons, graphics, UI, economy, enemies, animals, and
+controls remain 100% vanilla).
+
+Modified File:
+  worlds\fc3_main\generated\fc3_main.managers.fcb (1,133,471 B)
+
+Key Field Diffs vs Vanilla v1.06:
+  1) Default:StormIntensity.Default
+     - fClearMinimumTime    : 2000  -> 60    (seconds)
+     - fClearMaximumTime    : 4840  -> 3600  (seconds; overridden live by .wmod)
+     - fStormMaximumTime    : 240   -> 600   (seconds)
+     - fStormTransitionTime : 10    -> 300   (seconds)
+     - fLightningIntensity  : 24    -> 30
+     - fLightningSpeed      : 12    -> 10
+     - fLightningMinimumTime: 4     -> 8     (seconds)
+     - fLightningMaximumTime: 16    -> 20    (seconds)
+
+  2) Rain Fog, Intensity & Atmospheric Visibility
+     - Storm fog fIntensity       : 0.65 -> 0.50
+     - Storm fog fMinimumDistance : 45   -> 40
+     - Storm fog fMaximumDistance : 400  -> 800
+     - Rain fog curve (hidNumKnots: 2 -> 6):
+       Replaced steep linear 0->1.0 fog ramp with 6-knot curve peaking at 0.72
+       (knots at t=0.50 -> 0.25, t=0.85 -> 0.48, t=1.00 -> 0.72) to eliminate
+       opaque whiteout fog during heavy rain and storms.
+     - Terrain/atmospheric blending tweaks:
+       * fTerrainNoiseTransitionSharpness : 10 -> 50
+       * fTerrainNoiseTransitionUvScale   : 20 -> 10
+       * fAirFloor                        : 15 -> 20
+       * fAirCeil                         : 25 -> 60
+
+================================================================================
+4. EDITION 2: 2 - Weather Mod Vanilla Plus (QoL, Sights, LOD)
+================================================================================
+
+Archive Stats: 449 total files in patch.fat.
+Includes 100% of Edition 1 + 21 added files. Zero gameplay/balance changes.
+
+4.1 Complete List of 21 Files Added vs Edition 1
+--------------------------------------------------------------------------------
+  [ADD] actionmaps\inputactionmapcommon.xml                                      (74,556 B)
+  [ADD] domino\system\lockedcontentcheck.lua                                      (1,386 B)
+  [ADD] engine\settings\defaultrenderconfig.xml                                  (23,011 B)
+  [ADD] generated\databases\generic\shoppingitems.lib                           (526,252 B)
+  [ADD] graphics\__fc3_graphics\_common\_textures\characters\firstperson\
+          tribtattoo_dlc.xbt                                                     (32,932 B)
+  [ADD] graphics\__fc3_graphics\_common\_textures\weapons\_shared\
+          lensdirt_01_d.xbt                                                       (1,268 B)
+          lensdirt_01_d_mip0.xbt                                                  (1,188 B)
+          lensdirt_01_m.xbt                                                       (1,188 B)
+          lensdirt_03_d.xbt                                                       (1,188 B)
+          sight_01_d.xbt                                                        (409,764 B)
+          sight_02_d.xbt                                                        (409,764 B)
+          sight_03_d.xbt                                                        (409,764 B)
+          sight_04_d.xbt                                                        (409,764 B)
+          sight_05_d.xbt                                                        (102,564 B)
+          sight_06_d.xbt                                                        (102,564 B)
+  [ADD] graphics\characters\_common\animations\loot\
+          1stge_fulb_loot_human_crouch_+000fw.mab                                 (3,952 B)
+          1stge_fulb_loot_human_stand_+000fw.mab                                  (4,368 B)
+  [ADD] ui\singleplayer\textures\camera\
+          tx_big_square.xbt                                                       (1,188 B)
+          tx_square.xbt                                                           (1,188 B)
+          tx_square_dot.xbt                                                       (1,188 B)
+  [ADD] worlds\fc3_main\generated\entitylibrary.fcb                           (8,552,545 B)
+
+4.2 Render Config & LOD Overhaul (engine\settings\defaultrenderconfig.xml, RML)
+--------------------------------------------------------------------------------
+  RenderQuality:
+    - quality[veryhigh]  ResolutionX/Y : 1280x720 -> 1920x1080
+    - quality[ultrahigh] ResolutionX/Y : 1280x720 -> 1920x1080
+
+  Environment:
+    - quality[high] ParticleUniformFogRangeThreshold : 0.15 -> 0.01
+
+  Post:
+    - quality[low/medium/high/veryhigh/ultrahigh] GameDepthOfField : 1 -> 0
+    - quality[low]      CinematicDepthOfField : 0 -> 1
+    - quality[veryhigh] CloudShadows          : 0 -> 1
+    - quality[veryhigh] FXAALevel             : 1 -> 2
+
+  Terrain (quality[high]):
+    - TerrainComputeMaxErrorLODs     : 1     -> 0
+    - TerrainDetailBlendViewDistance : 64    -> 128
+    - TerrainDetailViewDistance      : 512   -> 1024
+    - TerrainLodScale                : 1.0   -> 0.35
+    - TerrainMaxErrorTolerance       : 0.02f -> 0.0f
+
+  Geometry (quality[veryhigh] & quality[ultrahigh]):
+    - LodScale                           : 0.8 (VH) / 0.5 (UH) -> 0.3
+    - KillLodScale (veryhigh)            : 0.8   -> 0.5
+    - ClustersLodScale                   : 1.0   -> 0.3
+    - ClustersMaxCountMultiplier         : 2     -> 3
+    - ClusterObjectMinSize               : 0.02  -> 0.01
+    - ClusterObjectMinSizeShadowScale    : 1.25  -> 0.5
+    - ClusterZoomFactorScale             : 1.0   -> 0.5
+    - SceneObjectMinSizeShadowScale      : 1.25  -> 0.5
+    - MaxDecalCount                      : 200   -> 400
+    - MaxDecalCountPerType               : 50    -> 100
+    - RealTreesLodScale                  : 0.7   -> 0.3
+    - RealTreesVistaMinViewDistanceScale : 0.7   -> 0.5
+    - RealTreeCapsMaxDistance            : 100.0 -> 120.0
+    - RealTreeHLeafMinSize               : 0.015 -> 0.001
+    - RealTreeLeafMinSize                : 0.02  -> 0.001
+    - RealTreeNodeMinSize                : 0.002 -> 0.001
+    - RealTreeMinSizeShadowScale         : 1.0   -> 0.5
+    - RealtreeReflectionMinLODLeaf       : 3     -> 15
+    - RealtreeReflectionMinLODTrunk      : 4     -> 15
+    - TerrainLodScale                    : 1.0   -> 0.35
+    - DensityLodScale (LightJungle / Savannah / Woodland) : 1.0 -> 0.5
+
+  Shadow (quality[veryhigh] & quality[ultrahigh]):
+    - ShadowMapSize (veryhigh) : 1364 -> 2048
+    - SunShadowFadeRange       : 10   -> 40
+    - SunShadowRange0          : 3    -> 10
+    - SunShadowRange1          : 12   -> 35
+    - SunShadowRange2          : 40 (VH) / 60 (UH) -> 150
+
+4.3 Controls & Input (actionmaps\inputactionmapcommon.xml)
+--------------------------------------------------------------------------------
+  - All 7 <MouseFilter input="mouse:move" .../> definitions (lines 138, 237,
+    580, 977, 1247, 1302, 1451):
+      maxOutput="10" -> maxOutput="999" (removes engine mouse flick speed cap).
+  - Both <Binding input="kb:e" ... signal="use"/> entries (lines 388, 1114):
+      action="hold" -> action="press" (instant single-tap E interaction).
+  - All gamepad/controller bindings preserved 100% vanilla (including D-Pad Down).
+
+4.4 Offline ULC/DLC Unlock (domino\system\lockedcontentcheck.lua)
+--------------------------------------------------------------------------------
+  - LockedContentCheckBox:CheckByName() bypasses online Ubisoft server checks
+    and always fires outUnlocked(self) when self.ContentName is non-nil,
+    enabling offline access to bundled ULC/DLC content.
+
+4.5 First-Person Weapon FOV (worlds\fc3_main\generated\entitylibrary.fcb)
+--------------------------------------------------------------------------------
+  - Raised fNearFovDegrees and drivingAndShootingFOVDegrees to 90 degrees
+    across player weapons. All damage, recoil, range, spread, and AI stats
+    remain 100% identical to vanilla.
+
+4.6 Honest Shop Stat Bars (generated\databases\generic\shoppingitems.lib)
+--------------------------------------------------------------------------------
+  - Recalibrated shop display stat bars (Damage, Fire Rate, Range, Accuracy,
+    Mobility/Handling) for all 32 firearms to reflect true vanilla numerical
+    values. Zero prices, unlocks, attachments, or weapon stats modified.
+
+4.7 Visual, Sight & Animation QoL Assets
+--------------------------------------------------------------------------------
+  - Right-arm DLC tattoo removed (tribtattoo_dlc.xbt replaced with blank alpha,
+    leaving Jason's left-arm Tatau intact).
+  - Optic lens dirt removed (lensdirt_01_d, lensdirt_01_d_mip0, lensdirt_01_m,
+    lensdirt_03_d replaced with clean transparent textures).
+  - Minimalist clean optical reticles (sight_01_d.xbt through sight_06_d.xbt).
+  - Cleaner camera tagging HUD frames (tx_big_square.xbt, tx_square.xbt,
+    tx_square_dot.xbt).
+  - Faster human body loot animations (1stge_fulb_loot_human_crouch_+000fw.mab
+    and 1stge_fulb_loot_human_stand_+000fw.mab; left-hand skinning animation
+    intentionally untouched).
+
+================================================================================
+5. EDITION 3: 3 - Weather Mod Overhaul (Rebalanced)
+================================================================================
+
+Archive Stats: 459 total files in patch.fat.
+Includes 100% of Edition 1 + Edition 2, plus 10 added files and 2 modified files.
+
+5.1 Complete List of 12 Files Added/Modified vs Edition 2
+--------------------------------------------------------------------------------
+  [ADD] generated\databases\generic\craftingrecipe.lib                           (27,047 B)
+  [ADD] generated\databases\generic\encounterprefablist.lib                     (105,286 B)
+  [MOD] generated\databases\generic\shoppingitems.lib                           (528,563 B)
+  [ADD] generated\databases\generic\shopsubcategory2.lib                          (4,249 B)
+  [ADD] generated\nomadobjecttemplates.fcb                                    (2,617,960 B)
+  [ADD] graphics\__fc3_graphics\_common\weapons\deserteagle\
+          desert_eagle.xbg                                                      (246,680 B)
+          desert_eagle_tp.xbg                                                   (101,796 B)
+          desert_eagle_ref.skeleton                                               (1,065 B)
+  [ADD] graphics\__fc3_graphics\_common\weapons\spas12\
+          spas12.xbg                                                            (161,972 B)
+          spas12_tp.xbg                                                          (67,332 B)
+          spas12_ref.skeleton                                                       (973 B)
+  [MOD] worlds\fc3_main\generated\entitylibrary.fcb                           (9,261,235 B)
+
+5.2 Entity Library Overhaul (worlds\fc3_main\generated\entitylibrary.fcb)
+--------------------------------------------------------------------------------
+  Changed entity categories vs Edition 2 (231 XML entity definitions modified):
+    - WeaponProperties\FC3        : 91 files (all 32 player firearms + variants/menu)
+    - gadgets\FC3                 : 25 files (optics & weapon attachments)
+    - weapons\FC3                 :  4 files (DesertEagle / Spas12 + Menu mounts)
+    - FC3_NPC\Merc                : 17 files (Pirate / Privateer / Rebel archetypes)
+    - FC3_Animals\FC3_Quadrupeds  : 81 files (land wildlife)
+    - FC3_Animals\FC3_Aquatic     :  8 files (sharks / aquatic wildlife)
+    - FC3_Animals\FC3_Domestic    :  4 files (pigs)
+    - FC3_Animals\@library.xml    :  1 file
+
+  5.2.1 Global Gunplay Changes (All 32 Firearms)
+    - Manual Reload: bAutoReload = False and bAutoReloadInIronsight = False
+      enabled across base firearms and launchers (GM-94, RPG-7, pistols, SMGs,
+      shotguns, ARs, LMGs, snipers).
+    - Controller Semi-Auto Trigger Fix: fFireTriggerPressThreshold raised from
+      0.15 -> 0.30 on 6P9.xml and KW1911.xml for clean rapid semi-auto pulls.
+    - Realistic Effective Range & Smooth Damage Drop-off:
+      Extended fRange and configured RangeMultipliers (fMinRange / fMaxRange)
+      across all 4 difficulties (Casual, Experimented, Hardcore, Infamous) so
+      bullets no longer drop to zero damage at 60-80 m.
+    - Recoil, Roll & Weapon Sway Overhaul:
+      * Random horizontal recoil (fLeftRecoilPerShot / fRightRecoilPerShot)
+        reduced by ~80-95% across all classes; fRecoilMaxYaw tightened.
+      * Camera roll per shot (fLeftRollPerShot / fRightRollPerShot) and yaw
+        blend (fRecoilWeaponOffsetYawBlend 5 -> 1.5) drastically reduced.
+      * Vertical recoil (fVerticalRecoilPerShot) tuned per caliber/class.
+      * Weapon sway size multipliers (fWeaponSwayHSizeMultiplier / VSize) cut
+        by ~70-80% across standing, crouching, moving, and ADS states.
+    - Hipfire & ADS Spread Overhaul:
+      * Tightened fBaseSpread, fMaxBulletSpread, crouch/jump spread, and
+        fBulletSpread_movement_modifier (example AK47: hipfire base 2.0 -> 1.1,
+        max 3.75 -> 2.35, crouch 1.7 -> 0.82, ADS 0.2 -> 0.08, ADS max 1.0 -> 0.36,
+        movement modifier 1.4 -> 0.55, jump modifier 6.0 -> 2.6).
+    - Signature Special Tuning:
+      * M133.Bull: Converted into suppressed slug-choke tactical shotgun
+        (bAttachAtStart = True, suppressed audio banks 0x00188025 / 0x00188028,
+        clip 7 -> 6, ext mag 11 -> 8, ROF 180 -> 220, range 35 -> 68 m,
+        fLegsDamageMultiplier 1.0 -> 0.6).
+      * M93.AMR: Preserved anti-materiel 4000 damage with 450 m range, balanced
+        by magazine size 5 -> 3 (magazineUpgradeReplacement 12 -> 3).
+
+  5.2.2 Complete 32-Firearm Stat Table (Vanilla -> Edition 3)
+  Weapon               | BaseDmg      | Range(m) | DropEnd | Clip  | ROF       | Slots | vRec         | hRec
+  ---------------------+--------------+----------+---------+-------+-----------+-------+--------------+-------------
+  [Pistols]
+  6P9                  |   35 ->   38 |  60-> 85 | 15-> 30 |  8->8 |  500->500 | 2->3  | 0.50 -> 0.45 | 0.30 -> 0.04
+  KW1911               |   50 ->   52 |  60-> 85 | 15-> 30 |  8->8 |  400->400 | 0->3  | 1.20 -> 0.85 | 0.50 -> 0.06
+  KW1911.Shadow        |   80 ->   72 |  60->100 | 15-> 40 |  8->8 |  400->400 | 3->3  | 1.20 -> 0.65 | 0.50 -> 0.04
+  HUNTER (.44 Magnum)  |  120 ->  125 |  60->110 | 20-> 45 |  6->6 |  280->280 | 2->3  | 2.00 -> 2.20 | 0.70 -> 0.08
+  HUNTER.Cannon        |  220 ->  220 |  60->120 | 20-> 50 |  6->6 |  280->280 | 2->2  | 2.00 -> 2.00 | 0.70 -> 0.06
+  DesertEagle (D50)    |  200 ->  200 |  60->110 | 15-> 45 |  8->8 |  225->225 | 2->3  | 2.00 -> 2.60 | 1.50 -> 0.10
+  [SMGs]
+  VZ61 (Skorpion)      |   30 ->   50 |  60-> 95 | 20-> 32 | 24->24|  857->857 | 1->3  | 0.30 -> 0.18 | 0.45 -> 0.04
+  A2000                |   35 ->   55 |  60->105 | 20-> 35 | 24->24|  780->780 | 2->3  | 0.20 -> 0.20 | 0.50 -> 0.04
+  MP5                  |   40 ->   56 |  60->115 | 20-> 40 | 24->30|  845->845 | 2->3  | 0.30 -> 0.17 | 0.30 -> 0.03
+  BZ19                 |   60 ->   62 |  60->105 | 20-> 35 | 64->64|  700->700 | 2->3  | 0.20 -> 0.22 | 0.50 -> 0.05
+  KSV (Vector .45 ACP) |   45 ->   50 |  60->105 | 20-> 35 | 30->30| 1250->1250| 3->3  | 0.10 -> 0.14 | 0.30 -> 0.04
+  KSV.Shredder         |   65 ->   56 |  60->130 | 20-> 45 | 30->30| 1250->1250| 3->3  | 0.10 -> 0.11 | 0.20 -> 0.03
+  [Shotguns - per pellet]
+  M133                 |   50 ->   24 |  35-> 45 | 15-> 12 |  7->7 |  180->180 | 0->3  | 3.00 -> 2.80 | 3.00 -> 0.15
+  M133.Bull (Suppr.)   |  120 ->   26 |  35-> 68 | 15-> 20 |  7->6 |  180->220 | 2->2  | 3.00 -> 2.50 | 3.00 -> 0.12
+  1887                 |   70 ->   34 |  35-> 52 | 15-> 15 |  7->7 |  180->180 | 1->3  | 3.00 -> 3.10 | 3.00 -> 0.15
+  SPAS12               |  100 ->   30 |  35-> 48 | 15-> 12 |  7->7 |  240->240 | 2->3  | 1.00 -> 2.40 | 2.00 -> 0.15
+  [Assault Rifles]
+  AK47                 |   40 ->   64 |  80->230 | 25-> 65 | 30->30|  600->600 | 0->3  | 0.20 -> 0.62 | 0.45 -> 0.07
+  STGW-90 (STG-90)     |   30 ->   46 |  80->200 | 25-> 60 | 30->30|  800->800 | 1->3  | 0.20 -> 0.26 | 0.20 -> 0.04
+  FAMAS (F1)           |   40 ->   48 |  80->240 | 25-> 75 | 30->30|  895->895 | 2->3  | 0.35 -> 0.24 | 0.35 -> 0.03
+  P416                 |   50 ->   50 |  80->240 | 25-> 75 | 30->30|  900->900 | 2->3  | 0.25 -> 0.25 | 0.10 -> 0.04
+  P416.Bushman         |   50 ->   54 |  80->260 | 25-> 85 | 30->30|  900->900 | 3->3  | 0.25 -> 0.20 | 0.10 -> 0.03
+  GalilAce52 (ACE)     |   75 ->   68 |  80->260 | 25-> 85 | 30->30|  650->650 | 2->3  | 0.25 -> 0.36 | 0.30 -> 0.04
+  MK16 (MS16)          |   70 ->   88 |  80->300 | 25->115 | 15->15|  650->650 | 2->3  | 0.90 -> 0.72 | 0.60 -> 0.04
+  [LMGs]
+  PKM                  |  100 ->   70 | 100->250 | 40-> 85 |100->100| 900->750 | 0->3  | 0.20 -> 0.54 | 0.50 -> 0.08
+  U100                 |   75 ->   52 | 100->240 | 40-> 80 | 60->60|  600->600 | 1->3  | 0.175-> 0.24 | 0.40 -> 0.05
+  M249 (MKG)           |  100 ->   55 | 100->260 | 40-> 90 | 80->80| 1000->1000| 2->3  | 0.13 -> 0.26 | 0.50 -> 0.06
+  M249.Ripper          |  160 ->   66 | 100->280 | 40->100 | 80->80| 1000->1000| 2->2  | 0.13 -> 0.28 | 0.25 -> 0.05
+  [Sniper Rifles]
+  SVD                  |  100 ->  100 | 170->340 |170->240 |  5->5 |  280->280 | 0->3  | 0.65 -> 1.10 | 1.00 -> 0.06
+  R700 (M700)          |  100 ->  115 | 170->380 |170->260 |  5->5 |  165->165 | 2->3  | 1.50 -> 1.80 | 1.50 -> 0.06
+  R700.Predator        |  151 ->  175 | 170->400 |170->280 |  5->5 |  165->165 | 3->3  | 1.50 -> 1.50 | 1.50 -> 0.05
+  M93 (Z93)            | 1250 -> 1250 | 170->450 |170->350 |  5->5 |  165->165 | 3->3  | 2.00 -> 2.50 | 2.00 -> 0.08
+  M93.AMR              | 4000 -> 4000 | 170->450 |170->450 |  5->3 |  165->165 | 3->3  | 2.00 -> 2.80 | 2.00 -> 0.08
+
+  Note: MP5 extended magazine (magazineUpgradeReplacement) increased 30 -> 40.
+
+  5.2.3 Optics & Gadgets (gadgets\FC3, 25 files)
+    - Across ACOG, Reflex, Red Dot, Optical, and scope gadget variants:
+      * fIronsightMaxYMultiplier     -> 0.55 (vanilla 1.0 - 3.0)
+      * fIronsightYOffsetMultiplier  -> 0.55 (vanilla 1.0 - 3.0)
+      * fLeftRollMultiplierPerShot   -> 0.35 (vanilla 1.0)
+      * fRightRollMultiplierPerShot  -> 0.35 (vanilla 1.0)
+      * fRumbleMultiplierIronsight   -> 0.45 (vanilla 1.0)
+
+  5.2.4 3D Silencer Bone Alignment & Shop Preview Fixes
+    - Desert Eagle (D50):
+      * Patched desert_eagle.xbg, desert_eagle_tp.xbg, desert_eagle_ref.skeleton
+        bone attach_silencer coordinates to (0.0, 0.2742, 0.145692).
+      * Updated weapons\FC3\DesertEagle.xml & DesertEagle.Menu.xml mount nodes
+        and suppressed audio slots.
+    - SPAS-12:
+      * Patched spas12.xbg (offset 0x545), spas12_tp.xbg (offset 0x44C), and
+        spas12_ref.skeleton (offset 0x2A1) bone ATTACH_SILENCER coordinates to
+        (0.0, 0.4702, 0.025177).
+      * Updated weapons\FC3\Spas12.xml & Spas12.Menu.xml mount nodes, suppressed
+        audio (0x00188025), and shop preview framing (vectorAngles 17.7,0,113.5;
+        vectorPos 0,-0.24,0.18).
+
+  5.2.5 Human Enemies (FC3_NPC\Merc, 17 files)
+    - Modified archetypes: BaseMerc_FC3, Pirate_Assaulter (6 variants),
+      Pirate_Berserker, Pirate_Rocket, Pirate_Sniper, Privateer_Rocket (2),
+      Privateer_Sniper, Rebel_Assaulter (3), Rebel_Rocket.
+    - Reduced armor-pierce stimulus modifiers:
+      * fTorsoArmorPierceStimModifier : 1.0 -> 0.5
+      * fLegsArmorPierceStimModifier  : 1.0 -> 0.5
+
+  5.2.6 Huntable Wildlife (FC3_Animals, 93 files)
+    - Applied across FC3_Quadrupeds (81), FC3_Aquatic (8), FC3_Domestic (4):
+      * fMaxHealth (hash 2B41D37D)     : 2.0x vanilla (e.g. Dog 100->200,
+                                         Buffalo 700->1400)
+      * Headshot mult (hash BD8D62E9)  : 3.5 -> 1.5
+      * Arrow mult (hash A4626FBC)     : 4.0 -> 2.5
+      * Explosive mult (hash 0DB52D6D) : 2.0 -> 1.5
+
+5.3 Nomad Object Templates (generated\nomadobjecttemplates.fcb)
+--------------------------------------------------------------------------------
+  Only 3 service XML templates differ from vanilla:
+
+  1) AbilityService.xml (Earlier Skill Tree Progression & Radio Tower XP)
+     - Relocated 56 story-gated skill unlock requirements (hash 325FA8B9) to
+       mission JAS_060_main:
+         * 12 skills moved from JAS_080_main -> JAS_060_main
+         * 27 skills moved from CIT_010_main -> JAS_060_main
+         * 14 skills moved from CIT_030_main -> JAS_060_main
+         *  1 skill  moved from CIT_050_main -> JAS_060_main
+         *  1 skill  moved from HOY_040_main -> JAS_060_main
+         *  1 skill  moved from HOY_040      -> JAS_060_main
+     - Radio Tower unlock XP reward (XPRewards.RadioTower.UnlockRadioTower):
+         * 500 -> 1000 XP per Radio Tower.
+
+  2) BonusService.xml (Expanded Pouches, Extended Mags & 25k Wallet Curve)
+     - Base player wallet (PawnPlayer*.xml MaxMoney, all 6 player variants):
+         * 1000 -> 500 ($500 starting capacity before crafting any wallet).
+     - Additive MaxMoney wallet upgrades on top of $500 base (requiring at
+       least 2 wallet upgrades for mid/high store firearms, scaling to $25k XL):
+         * wallet_lv1 (Simple)      : +$500    (total $1,000  vs vanilla $2,000)
+         * wallet_lv2 (Rugged)      : +$1,500  (total $2,500  vs vanilla $4,000)
+         * wallet_lv3 (Heavy Duty)  : +$2,000  (total $4,500  vs vanilla $6,000)
+         * wallet_lv4 (Extra Large) : +$20,500 (total $25,000 vs vanilla $10,000)
+     - Expanded ammo and gear pouch capacities (all 4 tiers):
+         * Ammo Pouches (ammopouch_lv1..3 + extralargeammopouch):
+             - SMG reserve scales evenly: Base 40 -> Simple 120 -> Rugged 240
+               -> Heavy 400 -> XL 600 (vanilla maxed at 240).
+             - Expanded reserve tiers across Pistol, Shotgun, Assault Rifle,
+               Sniper, and LMG.
+         * Arrow Quiver (arrowquiver_lv2..4): scales to 10 / 20 / 30 / 50 arrows.
+         * Explosives Satchel (lv1..3 + XL): scales to 4 / 6 / 8 / 10.
+         * Loot Bag (lootbag_lv1..3): +32 slots/tier (48 / 80 / 112 / 144).
+         * Syringe / Recipe Pouch (recipepouch_lv1..3): +3/tier (6 / 9 / 12 / 15).
+         * Rocket Satchel (rocketsatchel_lv1..4, incl. functional XL tier):
+           scales to 6 / 9 / 12 / 16 rockets and 9 / 12 / 16 / 20 M79 grenades.
+         * Throwables Satchel (lv1..3): scales to 5 / 8 / 12 / 16.
+     - Extended Magazine capacity adjustments:
+         * 1911largemag (+3), d50largemag (+2), f1largemag (+10), ms16 (+10),
+           svdlargemag (+5), vz61largemag (+10).
+
+  3) EncounterService.xml (Denser Open-World Encounters & Predators)
+     - fcxsingle (Singleplayer):
+         * fOverflowBudget                   : 15.25 -> 22.0
+         * WildlifeEncounters.fBudget        : 3.0   -> 7.5
+         * WildlifeEncounters.nMaxPrefabToSpawn : 5  -> 10
+         * fMinSpawnDistanceToRoad           : 10.0  -> 7.0
+         * fTimeBetweenPredatorSpawns        : 60.0  -> 25.0
+         * fMinPredatorSpawnDistanceFromPrey : 16.0  -> 14.0
+         * fMaxPredatorSpawnDistanceFromPrey : 24.0  -> 28.0
+         * EncounterPredators.fSpawnProbability (8 tiers):
+             0.20 -> 0.28 | 0.10 -> 0.18 | 0.05 -> 0.12
+     - fcxcoop (Co-op):
+         * WildlifeEncounters.fBudget        : 3.0   -> 7.5
+         * WildlifeEncounters.nMaxPrefabToSpawn : 5  -> 10
+         * fMinSpawnDistanceToRoad           : 6.0   -> 7.0
+         * fTimeBetweenPredatorSpawns        : 15.0  -> 25.0
+         * fMinPredatorSpawnDistanceFromPrey : 16.0  -> 14.0
+         * fMaxPredatorSpawnDistanceFromPrey : 24.0  -> 28.0
+
+5.4 Databases (generated\databases\generic\)
+--------------------------------------------------------------------------------
+  1) shoppingitems.lib (528,575 B, 922 items) & shopsubcategory2.lib (4,261 B)
+     - 3-Slot Attachment Unlocks & Shop Subcategory Wiring:
+       * Added disshpitpeId=67 attachment subcategory entries and unlocked 3
+         attachment slots for AK47, KW1911, PKM, M133, SVD, and R700 Predator.
+       * Fixed .44 Magnum (HUNTER) ACOG shpitpeItemType: 255 -> 67.
+       * Fixed hidden iron sight shop entries on KW1911 and M133 ($100).
+     - Newly Added / Unlocked Functional Shop Suppressors:
+       * M133 suppressor   (ID 1601) : $600
+       * 1887 suppressor   (ID 1602) : $600
+       * SPAS-12 suppressor(ID 1603) : $750
+       * D50 suppressor    (ID 1604) : $600
+       * Unlocked existing suppressors for AK-47, P416, STG-90, ACE52, KW1911,
+         and SVD ($400 each).
+     - "Play Your Way" Story Lock Removal:
+       * Cleared UnlockOnMissionComplete (JAS_170_main -> "") on all 8 South
+         Island weapons: ACE52, P416, D50, MKG, SPAS-12, BZ19, KSV, Z93.
+       * Cleared UnlockFromScript (Tower99 -> "") on HUNTER.Cannon.
+     - Overhaul Store Economy (Weapons, Ammo, Armor & Animal Skins):
+       * Rebalanced store firearm prices across all 35 purchasable weapons
+         (e.g. AK-47 $1,500, MP5/M133/PKM $2,500, F1/U100 $3,000, ACE/SVD
+         $3,250, SPAS-12/KSV/MKG/R700 Predator $3,750, P416/Z93 $4,500,
+         Signatures $2,750-$5,000) to pair with the slower early wallet curve.
+       * Rebalanced Shop Ammo & Consumable Prices:
+           - Handgun      : $10   | SMG          : $20 (30 rds) | Shotgun : $25 (16 rds)
+           - Assault Rifle: $35   | Sniper Rifle : $45          | LMG     : $60
+           - Bow          : $15   | Flare Gun    : $5  (5 rds)  | Molotov : $10
+           - Grenade      : $15   | Mine         : $15          | C4      : $20
+           - GL-94        : $25   | RPG-7        : $40          | Flame   : $50
+           - Body Armor A : $200  | Body Armor B : $300         | Body Armor C : $400
+           - Small Health Syringe : $100 (no extra purchasable combat syringes;
+             preserves native syringe crafting).
+       * Increased predator/hunting skin sell values across 27 Animal parts
+         entries (e.g. Sumatran Tiger $150, Black Bear $100, Leopard $50).
+     - Recalibrated all 32 firearm shop stat bars and silenced shop preview
+       angles/positions to match Edition 3 v1.0 values.
+
+  2) craftingrecipe.lib (28,531 B, 58 recipes; 41 modified)
+     - Overhauled all 39 Gear crafting recipes (Weapon Holsters, Ammo Pouches,
+       Arrow Quivers, Explosives Satchels, Flame Tanks, Loot Bags, Rocket
+       Pouches including functional XL tier, Syringe Pouches, Throwables
+       Satchels, and Wallets) to require varied animal hides plus Green Leaves
+       (ID 1000), while keeping each Path of the Hunter rare animal required at
+       most once.
+     - Increased Medicine crafting costs: Small Med Kit (2x Green Leaf),
+       Temp Health Boost (3x Green Leaf + 2x Blue Leaf).
+     - Synchronized all expanded pouch UI size strings (sItemSize) to match
+       BonusService.xml, including the 4 Wallet tiers:
+         * Wallets small.xml       : 1000
+         * Wallets medium.xml      : 2500
+         * Wallets large.xml       : 4500
+         * Wallets extra large.xml : 25000
+
+  3) encounterprefablist.lib (105,286 B)
+     - Modified 450 encounter prefab spawn weight float fields (hash C4A95775),
+       predominantly increasing patrol and open-world encounter weights by
+       1.35x (+35%) while selectively balancing low-tier entries (8.0 -> 6.5).
+
+================================================================================
+6. RESHADE RUNTIME & MODULAR ADD-ONS (FC3_WM_1 THROUGH FC3_WM_7)
+================================================================================
+
+6.1 ReShade Base Package (2 - ReShade and Addons\1 - Reshade\)
+--------------------------------------------------------------------------------
+  - Binary : Official ReShade 6.8.0 32-bit dxgi.dll (full add-on support,
+             4,398,080 B, MD5 21B6E2E1A68560CBE14D01EF931A96BD).
+  - Config : bin\ReShade.ini preconfigured with AddonPath=.\, KeyOverlay=Home
+             (VK 36), NoDebugInfo=1, PerformanceMode=0, InputProcessing=2.
+
+6.2 Add-on Compilation Standards & Design
+--------------------------------------------------------------------------------
+  - Compiler    : MinGW-w64 g++ (32-bit x86), flags:
+                  -m32 -O2 -std=c++17 -shared -Wall -Wextra -s
+                  -static-libgcc -static-libstdc++
+  - API Target  : ReShade Add-on API (5.9+ / 6.8.0 compatible).
+  - Imports     : Strictly minimal Windows system DLL imports (zero external
+                  runtime dependencies):
+                    * Add-ons 1, 2, 3, 4, 5, 7 : KERNEL32.dll, msvcrt.dll
+                    * Add-on 6 (HUD/Flashlight): KERNEL32.dll, msvcrt.dll, USER32.dll
+  - Modular UI  : Filenames use FC3_WM_1_..FC3_WM_7_ prefixes for deterministic
+                  alphabetical load/display order in ReShade, while exported
+                  ImGui NAME strings omit numeric prefixes so modular subsets
+                  never display skipped numbers.
+  - Safety      : All engine hooks verify expected byte signatures before
+                  patching (safe fallback if an incompatible binary is loaded).
+
+6.3 Add-on 1: FC3_WM_1_Weather.addon
+--------------------------------------------------------------------------------
+  - Display Name : "FC3 Weather Mod: Time & Weather Control"
+  - Dependencies : Requires patched bin\FC3_d3d11.dll (.wmod section).
+  - Config Files : bin\WeatherMod.ini (IPC), bin\WeatherLive.dat (telemetry),
+                   bin\WeatherPresets.ini (user presets).
+  - Capabilities :
+      * Real-time UI control over all .wmod parameters (Enable, ClearMin/Max,
+        StormMin/Max, Transition, Persistent Weather, Varied Weather, Startup
+        Rain Roll & Chance %, Day/Night durations 1-720 min, AllowIdleTime,
+        PersistentTime, SyncPcClock, FreezeTime).
+      * 10 built-in Day/Night cycle presets + 8 built-in Rain frequency presets
+        + custom user preset save/load.
+      * Optional movable Mini Clock HUD overlay (ShowOsdClock).
+      * Debug tab: Force Clear / Normal Rain / Heavy Rain / Tropical Storm /
+        Custom Intensity %, Instant transition timer, and instant Time-of-Day
+        jump (CommandId / TimeCommandId IPC triggers).
+
+6.4 Add-on 2: FC3_WM_2_Graphics.addon
+--------------------------------------------------------------------------------
+  - Display Name : "FC3 Weather Mod: Graphics & Performance"
+  - Config Files : bin\GraphicsMod.ini, bin\GraphicsPresets.ini.
+  - Engine RVAs & Offsets:
+      * Singletons : CRenderConfig* (0x02829F38), CRenderPipeline* (0x02829D30),
+                     CRenderWorld* (0x02829CA4), RenderEnvPoolMgr (0x0284A0E8),
+                     RenderEnvStatePool (0x0284A0F4), OnRenderConfigChanged (0x015CDFB0).
+      * Live CVars : DisableDOF (0x02829F10), DisableMotionBlur (0x02829F14),
+                     DisableWaterRefl (0x02829F1C), EnableSSAO (0x021878AC),
+                     DisableObjDither (0x0284B9F0), DisableClsDither (0x0284B9D4),
+                     ForceLastLodCsm (0x0284B394), HighEndBlurShadow (0x0284A250),
+                     D3D11MultithreadedRendering (CRenderConfig+0x20 -> 0x0282A2C5).
+      * CRenderConfig fields: PostFX (+0x368..+0x394), LOD (+0x500..+0x5BC),
+                     Shadows/CSM/Bias/PCSS (+0x698..+0x718), MSAA/A2C/SDSM/SSAO
+                     (+0x784..+0x794).
+      * Verification sites: FXAA (0x015C1987), ShadowSize (0x01570989),
+                     ObjDither (0x01547B30), AoSync (0x015BFE93),
+                     HbaoParam (0x0158798A), A2C (0x01534F2E).
+      * Native -skipintro bypass sites (applied on DLL_PROCESS_ATTACH when
+                     SkipIntro=1): 0x00EE6633 (75->EB), 0x00F692EC (0F 95 C0 ->
+                     B0 01 90), 0x00FA61DE (74 14 -> 90 90), 0x01A645CF (74 25 ->
+                     90 90), cleanly restored when disabled or unloaded.
+  - Capabilities :
+      * CPU & Memory tab: Native Windows CPU topology detection (All Threads /
+        4 Physical Cores [0-3, Recommended] / 4 Physical Cores Skip Core 0
+        [1-4] / Physical Cores Only / Physical Skip Core 0 / 6 Physical Cores
+        Skip Core 0 / Even / Odd / Custom Mask), Process Priority, 4GB Large
+        Address Aware (LAA) verification badge, live
+        D3D11MultithreadedRendering toggle, and native Skip Intro Videos
+        (-skipintro) toggle.
+      * Live Post-FX: FXAA (Off/Standard/High), Alpha-to-Coverage (Off/Std/Enh),
+        Game DOF, Cinematic DOF, Motion Blur, Water Reflections.
+      * Live Ambient Occlusion: SSAO / HBAO (PS/CS) / HDAO (PS/CS/Blur) with
+        MaxDistance, HBAO Radius/MaxPixelRadius/AngleBias/Strength, SSAO
+        Attenuation/Strength, and Clean/Subtle/HDAO presets.
+      * Live Shadows: CascadedShadowMapSize (1024-4096), CSM0/1/2 ranges & fade,
+        SoftShadows, PCSS, SDSM, HighEndBlurShadow, ForceLastLodFarCascade,
+        ForceLeafSingleSlice, tree/cluster/scene shadow cull scales, CSM0/1/2
+        DepthBias & SlopeBias anti-flicker tuning, LongRangeShadowBlend.
+      * Live LOD: LodScale, KillLodScale, RealTreesLodScale, ClustersLodScale,
+        TerrainLodScale, TerrainDetailViewDistance, Object & Cluster dithering.
+
+6.5 Add-on 3: FC3_WM_3_FOV.addon
+--------------------------------------------------------------------------------
+  - Display Name : "FC3 Weather Mod: Weapon FOV & Camera Shake"
+  - Config Files : bin\WeaponFovMod.ini, bin\WeaponFovPresets.ini.
+  - Engine Hooks & RVAs:
+      * Hook 1 : GetWeaponFovValues (RVA 0x0130F780, __usercall<eax=CWeapon*>)
+                 with caller differentiation (NearFov 0x00333E21, Vehicle
+                 0x003340DF, AdsCalc 0x00330FAB).
+      * Hook 2 : CPlayerCamera::UpdateOffsets mid-hook (RVA 0x01416580) after
+                 World/Rumble shake accumulation.
+      * Hook 3 : CPlayerCamera::UpdateOffsets end-hook (RVA 0x01416706) after
+                 Pawn Weapon/Sway shake accumulation.
+      * World FOV : Native FOVScaleFactor at [base+0x02829F38]+0x40
+                 (degrees * 0.01375f; safe with ADS, scopes, and cutscenes).
+      * Sniper scope guard: Reads CWeaponProperties+0x7F4 (bIsScopeAttached).
+  - Capabilities :
+      * Live Hipfire & Driving Weapon FOV (55-120 deg) with real-time blend sync.
+      * Live ADS Weapon FOV (Offset mode or Fixed mode) with sniper scope
+        exclusion option (SkipSniperScopes=1).
+      * Native World Camera FOV override (55-130 deg).
+      * 4 independent camera/weapon shake scales: WorldShakeScale,
+        WeaponCamShakeScale, FiringVisualScale, FiringRecoilScale.
+      * 8 built-in presets + user preset management.
+
+6.6 Add-on 4: FC3_WM_4_Mouse.addon
+--------------------------------------------------------------------------------
+  - Display Name : "FC3 Weather Mod: Mouse & Raw Input"
+  - Config Files : bin\MouseMod.ini, bin\MousePresets.ini.
+  - Engine Hooks & RVAs:
+      * Hook 1 : CFCXMouseFilter::ScaleMagnitude Path A (RVA 0x01A319FC, on-foot)
+      * Hook 2 : CFCXMouseFilter::ScaleMagnitude Path B (RVA 0x01A31A66,
+                 vehicles / turrets / free-cam)
+      * Hook 3 : CActionMapCurveFilter::Filter (RVA 0x01A04C09), strictly
+                 vtable-filtered to CActionMapMouseFilter (RVA 0x01FFEBD4) so
+                 gamepad filters (e.g. pad:zoom) are never affected.
+      * Profile offsets: SensX (+0x38), SensY (+0x3C), Sens (+0x40),
+                 InvertX (+0x44), InvertY (+0x48), Smooth (+0x50),
+                 SmoothAds (+0x54), UseMouseSmooth (+0xA0).
+  - Capabilities :
+      * Complete decoupling of Mouse sensitivity from Controller sensitivity.
+      * Logarithmic sensitivity slider (0.010-5.000), separate ADS multiplier
+        and Vertical Ratio, mouse-only Invert X / Invert Y.
+      * ForceRawInput=1 (disables engine smoothing and speed cap at runtime).
+      * DisableFovScaling=1 (FOV-consistent turn rate) + 3 ADS scaling modes
+        (Native, Focal-Length 0% Monitor Distance, 1:1).
+      * Real-time DPI & cm/360 calculator + 6 built-in presets.
+
+6.7 Add-on 5: FC3_WM_5_Controller.addon
+--------------------------------------------------------------------------------
+  - Display Name : "FC3 Weather Mod: Controller & Aim Assist"
+  - Config Files : bin\ControllerMod.ini, bin\ControllerPresets.ini.
+  - Engine Hooks & RVAs:
+      * IAT Hook : XINPUT1_3.dll / XInputGetState (16-button remapper, stick
+                   deadzone/curve/Southpaw, hair-triggers, rumble scaling).
+      * Hook 1   : CPadLookFilter::Filter output (RVA 0x0111C733).
+      * Hook 2   : CInputManager allowed device vector copy (RVA 0x016611A9) +
+                   dirty check (RVA 0x0166110A) + UseGamePad sync (RVA 0x01329A40)
+                   using CInputManager* (0x02829B48), IsGamepadActive (0x02845640),
+                   and ProfileManager (0x0282A408).
+      * Aim Assist structs: CFCXPlayerParamsService (vtable 0x01FEFDD8):
+                   SEnemyAimingHelper[4] (+0x050, stride 0x64),
+                   SFollowHelper[4] (+0x1E0, stride 0x5C),
+                   SMoveInputs[2] (+0x3F0, stride 0x24).
+      * Pause detection: GameClock (0x02829BC0, +0x58 IsGamePaused) &
+                   ServiceRoot (0x02829BC4, +0x6C m_bWorldActive).
+  - Capabilities :
+      * Seamless simultaneous KBM + Controller input (removes vanilla exclusive
+        device lock) + one-click Keyboard/Controller Lock & HUD prompt switch.
+      * Unified or per-difficulty Aim Assist control (Snap strength/zone/follow/
+        fade, Follow strength, Right-Stick Slowdown, Max Range, Stick Accel/Decel,
+        6 presets).
+      * Full 16-button XInput remapping / blocking with automatic Pause/Menu
+        bypass (BypassInMenus=1) and 6 presets.
+      * Independent Right-Stick sensitivity, vertical ratio, ADS multiplier,
+        Left/Right deadzones, response curve exponent, Southpaw (SwapSticks),
+        Hair-Triggers with threshold slider, and Rumble intensity %.
+
+6.8 Add-on 6: FC3_WM_6_HUD.addon
+--------------------------------------------------------------------------------
+  - Display Name : "FC3 Weather Mod: HUD, Holster, Flashlight & Effects"
+  - Config File  : bin\HudMod.ini.
+  - Engine Hooks & RVAs:
+      * Hook 1 : CHudElement::Update (RVA 0x01052960, ecx = CHudElement*)
+      * Hook 2 : CPlayerHeadlightComponent::Update (RVA 0x010E0EDD, 5-byte
+                 detour replacing 8A 47 34 84 C0 = mov al,[edi+0x34]; test al,al)
+                 for BOTH:
+                   - Native Manual Flashlight Control (Auto / Force ON / Force
+                     OFF + Manual-Only Mode + Reset on Save Load + Alt+F / pad
+                     bind with 0.00-10.00 s Tap/Hold, genuine headlight beam
+                     and original click ON/OFF sound effects).
+                   - Native Weapon Holster Lock (No Hands) executed strictly on
+                     the game's main thread via GetPawnTypeInfo (RVA 0x002535C0),
+                     CEntity::GetComponent (RVA 0x01706640), SendGosmSignal (RVA
+                     0x01620930) using the official SafeZone animation signals
+                     0xC64DABBF (smooth holster) and 0x2A47E3A3 (smooth draw)
+                     paired with PrepareSmoothDraw (RVA 0x013181F0), fallback
+                     Holster/Draw (0x0131BAC0 / 0x01319390), and the native
+                     NoWeaponMode lock byte at pawnData+0x0C90 (wpn+0xAC).
+                     Smoothly holsters Jason's weapon with the full SafeZone
+                     animation and locks empty hands (preventing auto-draw while
+                     walking, sprinting, climbing, looting, or exiting vehicles,
+                     while keeping Camera Z, Wingsuit, and stealth takedowns
+                     usable and respecting official Safe Zones at
+                     pawnData+0x0400 == 2) until toggled OFF (default H /
+                     configurable pad bind with 0.00-10.00 s Tap/Hold + Reset
+                     Holster on Save Load). Also masks MainHud.feu sub-element
+                     index 3 ("reticule") automatically while holstered when
+                     HideReticle=1 (default ON) so the center dot vanishes just
+                     like in Safe Zones without affecting prompts or takedowns.
+      * Verification sites: CHudElement::SetVisible (0x01050B00),
+                 CHudService::SyncElementVisibility (0x0105246F).
+      * Keeps engine g_keepHUDHidden (RVA 0x0285B70C) at 0 so menus/map/shop/
+        weapon wheel never break.
+      * Native Sub-Element Masking: Sets unused upper-32 bit 0x80000000u on
+        MainHud.feu's 21 sub-element slots (CHudElement+0x88, stride 0x10),
+        honored natively by SyncElementVisibility. Slot index 9 ("inventory" =
+        Weapon & Syringe Radial Wheel, LB / 1-0) is independently preserved
+        when KeepWeaponWheel=1.
+      * KeepMenusVisible (default 1): Keeps Pause, World Map, Shop, and
+        Crafting menus functional while gameplay HUD is hidden. When 0, also
+        suppresses kFxCrosshairPrompts shader layer during active gameplay only
+        (guarded by ServiceRoot +0x6C so Main Menu is never hidden).
+      * HideHudOnStartup option (default 0).
+      * Separate Keyboard and Controller binding tabs (supports combos and
+        independent per-item Tap/Hold timers from 0.00 s to 10.00 s via
+        USER32 / XInput polling).
+  - D3D11 Pixel Shader Filter (13 Toggleable Groups, 22 IEEE 802.3 CRC-32 Hashes):
+      [ 0] Body / Object Shimmer         : 0x3E52418C
+      [ 1] Crosshair / Minimap / Prompts : 0x3EFB9018
+      [ 2] Screen FX (Blood)             : 0xC03CBA19, 0xBA886956, 0xE976E21B, 0x0BFBC3A9
+      [ 3] Screen FX (Water)             : 0x1CA344D0, 0x9B9787CA
+      [ 4] Bullet Tracers                : 0x690680D7
+      [ 5] Arrow / Throwables Trails     : 0x48EBC864, 0x96303A54
+      [ 6] Lens Distortion (Sliding)     : 0x06AC2C1D
+      [ 7] Bloom                         : 0x2A01E9D2
+      [ 8] ADS Depth of Field (DOF)      : 0xA3F537D2, 0xC69EBB3D
+      [ 9] Lens Flares                   : 0xFFCE4A9A
+      [10] Sun Shafts (Off)              : 0x061A8AB3, 0xC212C4A5, 0xE2584C84
+      [11] Ambient Occlusion             : 0x697D534B
+      [12] Post Anti-Aliasing            : 0x06AC2C1D, 0x0EB89E17
+  - Native Camera Tagging Toggles (CFCXTaggingComponent, zero draw-call cost):
+      [13] Camera Wallhack (Tag Outlines): Live 2-byte patch at UpdateHighlight
+           (RVA 0x01ABD014: 74->EB forces TurnHighlightOff) and TurnHighlightOn
+           (RVA 0x01ABCEC4: 75->EB prevents 1-frame outline flash). Removes
+           through-wall silhouettes on tagged enemies while preserving XP,
+           minimap radar, and overhead icons; cleanly restored on detach.
+      [14] Camera Tag Icons (Overhead)   : Writes native g_disableTagIcon CVar
+           (extracted from UpdateTagIcon RVA 0x01ABD480 + 14, default VA
+           0x12858F64) to hide floating enemy/animal tag icons.
+
+6.9 Add-on 7: FC3_WM_7_Trainer.addon
+--------------------------------------------------------------------------------
+  - Display Name : "FC3 Weather Mod: Debug Trainer"
+  - Config File  : None (stateless testing tool; all temporary cheats reset to
+                   OFF on every game launch).
+  - Engine RVAs, Offsets & Native Calls:
+      * pCheats chain : [[[base+0x0282A408]+0x1C]+0x10]
+          - +0x48 : God Mode (int32: 0 = Off, 2 = Full Invincible)
+          - +0x54 : Unlimited Ammo (int32: 0/1)
+          - +0x60 : Ghost Mode / Ignore Player (int32: 0/1)
+          - +0x70 : Immortal Enemies / Mercs God Mode (int32: 0/1)
+      * Static Engine CVars:
+          - 0x0285F170 : AddMoney (int32 one-shot; engine zeroes after adding)
+          - 0x02853578 : OverrideMoneyMax (int32: 0/1, bypasses wallet cap)
+          - 0x028573B0 : AddXP (int32 one-shot; engine zeroes after adding)
+          - 0x0285B278 : UnlockAllShopItems (int32: 0/1)
+          - 0x0285B1C8 : CraftingUnlockAll (int32: 0/1)
+          - 0x0285BAB8 : IgnoreSkillLocking (int32: 0/1)
+          - 0x028544FC : DisableProcRecoil (int32: 0/1, No Recoil)
+      * Permanent Save Wingsuit Unlock:
+          - Read-only state probe hooks CanDeployWingsuit (RVA 0x013C10B0,
+            checks bonus state at +0x998).
+          - One-click permanent unlock invokes native GetLocalPlayerEntityId
+            (RVA 0x00C80190) -> SetAbilityUpgradable (RVA 0x017CF850) with
+            CRC32("SP_Wingsuit") = 0x0EE2F4BA, persisting directly into the
+            player's save file without requiring the trainer on future loads.
+      * Unlock "Reset Outposts" in Pause Menu (bypasses 34/34 + story lock):
+          - Passive world-active detection via 1-byte read at g_pServiceRoot
+            (RVA 0x02829BC4, +0x6C); zero engine entity functions are ever
+            polled from ReShade's on_present render thread (prevents render-
+            thread/main-thread entity races during world teardown and reload).
+          - Safe reversible code patch in CFCXOptionUI (RVA 0x0106663B, 16-byte
+            ASLR-safe signature): NOPs only the two 6-byte progression jumps
+            (+0x0106663D 34/34 outposts check and +0x01066645 story completion
+            check) while keeping the null-pointer guards (+0x010665C5 and
+            +0x010665D2) intact. Unlocks Ubisoft's native ESC -> Options ->
+            Gameplay -> Reset Outposts button anytime using the game's own
+            confirmation dialog, async save, and world reload; cleanly restored
+            on toggle OFF or DLL_PROCESS_DETACH.
+
+================================================================================
+7. OPTIONAL UTILITY: 4GB LAA PATCHER & AUTO-BACKUP SCRIPT
+================================================================================
+
+  Location : 1.0v\3 - 4GB LAA Patcher (Recommended)\FC3_4GB_LAA_Patcher.bat
+  Runtime  : Pure Windows Batch + embedded PowerShell (zero third-party EXEs).
+  Targets  : bin\farcry3_d3d11.exe and bin\farcry3.exe (PE32 x86 binaries).
+  Behavior :
+      * Auto-detects Far Cry 3\bin via local directory, Steam registry plus
+        libraryfolders.vdf (multi-drive), Ubisoft Connect registry (AppID 46),
+        and manual path/drag-and-drop fallback.
+      * Blocks patching while any farcry3* process is running; automatically
+        prompts for UAC Administrator elevation when target folder is write-
+        protected (e.g. Program Files (x86)).
+      * Creates a SHA-256 verified backup (<exe>.bak) before modifying any byte
+        and never overwrites an existing backup on repeated runs.
+      * Validates MZ + PE\0\0 + Machine 0x014C + Magic 0x010B, sets bit 0x0020
+        (IMAGE_FILE_LARGE_ADDRESS_AWARE) at COFF Characteristics (e_lfanew+22),
+        and recalculates the 16-bit folded PE OptionalHeader.CheckSum
+        (e_lfanew+88) when originally non-zero.
+      * Provides 1-click Restore Backup (with SHA-256 verification) inside the
+        same interactive menu.
+
+================================================================================
+8. FINAL RELEASE PACKAGING UPDATES (2026-12-27)
+================================================================================
+
+  - ReShade Default Keybinding (bin\ReShade.ini + all 11 READMEs):
+      * Changed default overlay key from Home to K (VK 75, 60%-keyboard
+        friendly and unused by Far Cry 3).
+      * Disabled default Screenshot hotkey (KeyScreenshot=0,0,0,0).
+  - Add-on 2 (FC3_WM_2_Graphics.addon v1.4 + GraphicsMod.ini):
+      * Added live 32-bit Engine Memory Monitor (VAS ceiling 2048 MB / 4096 MB
+        LAA, Physical RAM, Private Commit, Largest Free Contiguous Block,
+        DX11 VRAM via IDXGIAdapter3::QueryVideoMemoryInfo, peak tracking with
+        Reset Peaks, and optional ReShade OSD compact HUD).
+      * Added [MemoryMonitor] ShowMemoryHud=0 and ShowVramInHud=1 defaults.
+  - Add-on 1 (FC3_WM_1_Weather.addon + README_WEATHER_ADDON.txt):
+      * Replaced legacy CEnvironmentCloud / on_present debug code with a
+        verified main-thread CCloudDome hook at RVA 0x0133D6B3 (calling
+        0x0186E740).
+      * Pinned CloudTextures and StormTextures handles on the main thread
+        before swapping to prevent D3D11 resource unload races.
+      * Added live CloudDome debug controls: Render Sky Clouds toggle
+        (debug_renderSkyClouds at RVA 0x0284B99C), Cloud/Storm texture
+        switcher with optional Smooth Fade on Swap, Cloud/Storm Blend override
+        (0.50 = Clear Sky), Drift Speed multiplier, Manual Sky Angle,
+        advanced SkyRenderState shader params, Reset Cloud Debug, and Save
+        Snapshot (bin\CloudDebugLog.txt).
+      * Corrected Rain Preset count in README_WEATHER_ADDON.txt (8 -> 9) and
+        Auto-Match Cycle description (~1.5 -> ~2 in-game days).
+
+================================================================================
+END OF TECHNICAL CHANGELOG - FAR CRY 3 WEATHER MOD v1.0
+================================================================================
