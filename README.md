@@ -2,6 +2,8 @@
 
 Public source code, build scripts, default INI configurations, and technical documentation for **Far Cry 3 - Weather Mod v1.0** (DX11 v1.06).
 
+**Download the ready-to-play mod on NexusMods:** [Far Cry 3 - Weather Mod](https://www.nexusmods.com/farcry3/mods/497)
+
 This repository exists for full transparency and reproducible builds (including manual security review on NexusMods). **No copyrighted Ubisoft game files (`FC3_d3d11.dll`, `patch.dat`, `patch.fat`, `farcry3*.exe`) and no compiled third-party binaries (`dxgi.dll`) are hosted in this repository.**
 
 ## What Is Included
